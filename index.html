@@ -1,0 +1,558 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+<meta charset="UTF-8" /> 
+<meta name="viewport" content="width=device-width, initial-scale=1.0" /> 
+<title>EstateIQ — House Price Prediction</title> 
+<link 
+href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+S
+ans:wght@300;400;500;600&display=swap" rel="stylesheet" /> 
+<style> 
+:root { --bg: #0a0c10; --surface: #12151c; --surface2: #1a1f2b; --border: rgba(255,255,255,0.07); --gold: #c9a84c; --gold-light: #e8c97a; --gold-dim: rgba(201,168,76,0.12); --text: #e8e4da; --muted: #7a7870; --sub: #b0aca4; --green: #3ecf8e; --red: #f06060; --blue: #4a8fff; --r: 16px; 
+} 
+* { box-sizing: border-box; margin: 0; padding: 0; } 
+body { 
+font-family: 'DM Sans', sans-serif; 
+    background: var(--bg); 
+    color: var(--text); 
+    min-height: 100vh; 
+    overflow-x: hidden; 
+  } 
+ 
+  /* Ambient glow background */ 
+  body::before { 
+    content: ''; 
+    position: fixed; inset: 0; pointer-events: none; 
+    background: 
+      radial-gradient(ellipse 65% 45% at 10% 5%,  rgba(201,168,76,0.07) 0%, transparent 60%), 
+      radial-gradient(ellipse 50% 40% at 88% 90%, rgba(74,143,255,0.05) 0%, transparent 55%); 
+  } 
+ 
+  .wrapper { position: relative; max-width: 1080px; margin: 0 auto; padding: 0 24px 80px; } 
+ 
+  /* ── HEADER ── */ 
+  header { 
+    display: flex; align-items: center; justify-content: space-between; 
+    padding: 34px 0 52px; 
+    border-bottom: 1px solid var(--border); 
+    margin-bottom: 60px; 
+    animation: fadeDown 0.7s ease both; 
+  } 
+  .logo { display: flex; align-items: center; gap: 12px; } 
+  .logo-icon { 
+    width: 42px; height: 42px; border-radius: 11px; 
+    background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.3); 
+    display: grid; place-items: center; font-size: 18px; 
+    box-shadow: 0 0 18px rgba(201,168,76,0.15); 
+} 
+.logo-name { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; } 
+.logo-name span { color: var(--gold); } 
+.badge { 
+font-size: 0.7rem; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; 
+color: var(--gold); background: var(--gold-dim); 
+border: 1px solid rgba(201,168,76,0.25); padding: 6px 14px; border-radius: 100px; 
+} 
+/* ── HERO ── */ 
+.hero { text-align: center; margin-bottom: 68px; animation: fadeUp 0.8s 0.1s ease both; } 
+.hero-tag { 
+font-size: 0.72rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; 
+color: var(--gold); margin-bottom: 18px; 
+display: flex; align-items: center; justify-content: center; gap: 10px; 
+} 
+.hero-tag::before, .hero-tag::after { 
+content: ''; width: 38px; height: 1px; 
+background: linear-gradient(to right, transparent, var(--gold)); 
+} 
+.hero-tag::after { transform: scaleX(-1); } 
+.hero h1 { 
+font-family: 'Playfair Display', serif; 
+font-size: clamp(2.5rem, 6vw, 4.2rem); 
+font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; 
+margin-bottom: 18px; 
+} 
+.hero h1 em { font-style: italic; color: var(--gold); } 
+.hero p { font-size: 1rem; color: var(--sub); max-width: 480px; margin: 0 auto; line-height: 1.75; font
+weight: 300; } 
+/* ── LAYOUT ── */ 
+.main-grid { 
+display: grid; grid-template-columns: 1fr 390px; 
+gap: 28px; align-items: start; 
+} 
+/* ── FORM CARD ── */ 
+.form-card { 
+background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); 
+padding: 40px; animation: fadeUp 0.8s 0.2s ease both; 
+transition: box-shadow 0.3s; 
+} 
+.form-card:hover { box-shadow: 0 0 40px rgba(201,168,76,0.05); } 
+.sec-title { 
+font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; 
+color: var(--gold); margin-bottom: 26px; 
+display: flex; align-items: center; gap: 8px; 
+} 
+.sec-title::after { content: ''; flex: 1; height: 1px; background: var(--border); } 
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } 
+.fg { display: flex; flex-direction: column; gap: 7px; } 
+.fg.full { grid-column: 1 / -1; } 
+label { font-size: 0.78rem; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; text
+transform: uppercase; } 
+input, select { 
+background: var(--surface2); border: 1px solid var(--border); 
+border-radius: 10px; color: var(--text); 
+font-family: 'DM Sans', sans-serif; font-size: 0.93rem; 
+padding: 12px 14px; outline: none; width: 100%; 
+transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; 
+} 
+input:focus, select:focus { 
+border-color: rgba(201,168,76,0.5); 
+box-shadow: 0 0 0 3px rgba(201,168,76,0.08); 
+background: rgba(201,168,76,0.03); 
+} 
+select option { background: #1a1f2b; } 
+/* Range */ 
+.range-wrap { position: relative; padding-top: 28px; } 
+.range-val { 
+position: absolute; top: 0; right: 0; 
+font-family: 'Playfair Display', serif; font-size: 1.05rem; 
+font-weight: 700; color: var(--gold); 
+} 
+input[type=range] { -webkit-appearance: none; appearance: none; 
+height: 4px; background: var(--surface2); 
+border: none; border-radius: 2px; padding: 0; cursor: pointer; width: 100%; 
+} 
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; 
+border-radius: 50%; background: var(--gold); 
+border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--gold); 
+cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; 
+} 
+input[type=range]::-webkit-slider-thumb:hover { 
+transform: scale(1.25); box-shadow: 0 0 0 1px var(--gold), 0 0 12px rgba(201,168,76,0.4); 
+} 
+input[type=range]:focus { box-shadow: none; } 
+/* Toggles */ 
+.toggle-grp { display: flex; gap: 7px; } 
+.tbtn { 
+f
+lex: 1; padding: 10px 6px; text-align: center; 
+background: var(--surface2); border: 1px solid var(--border); 
+border-radius: 9px; color: var(--muted); 
+font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500; 
+cursor: pointer; transition: all 0.2s; 
+} 
+.tbtn.on { 
+background: var(--gold-dim); border-color: rgba(201,168,76,0.4); 
+color: var(--gold-light); box-shadow: 0 0 10px rgba(201,168,76,0.1); 
+} 
+.tbtn:hover:not(.on) { border-color: rgba(255,255,255,0.13); color: var(--sub); } 
+/* Predict button */ 
+.predict-btn { 
+margin-top: 30px; width: 100%; padding: 15px; 
+background: linear-gradient(135deg, #b8922a, #e8c97a, #b8922a); 
+background-size: 200% 100%; 
+color: #0a0c10; font-family: 'DM Sans', sans-serif; 
+font-size: 0.97rem; font-weight: 700; letter-spacing: 0.05em; 
+border: none; border-radius: 10px; cursor: pointer; 
+transition: background-position 0.5s, transform 0.15s, box-shadow 0.3s; 
+position: relative; overflow: hidden; 
+} 
+.predict-btn::after { 
+content: ''; position: absolute; inset: 0; 
+background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 
+70%); 
+background-size: 200% 100%; background-position: -100% 0; 
+transition: background-position 0.5s; 
+} 
+.predict-btn:hover { 
+background-position: 100% 0; 
+box-shadow: 0 8px 28px rgba(201,168,76,0.4); transform: translateY(-2px); 
+} 
+.predict-btn:hover::after { background-position: 100% 0; } 
+.predict-btn:active { transform: translateY(0); } 
+.predict-btn.loading .btn-text { opacity: 0; } 
+.predict-btn .spin { position: absolute; inset: 0; display: none; align-items: center; justify-content: 
+center; } 
+.predict-btn.loading .spin { display: flex; } 
+.ring { 
+width: 20px; height: 20px; border-radius: 50%; 
+border: 2px solid rgba(10,12,16,0.25); border-top-color: #0a0c10; 
+animation: spin 0.65s linear infinite; 
+} 
+/* ── RESULT PANEL ── */ 
+.result-panel { display: flex; flex-direction: column; gap: 20px; animation: fadeUp 0.8s 0.35s ease 
+both; } 
+/* Price card */ 
+.price-card { 
+background: var(--surface); border: 1px solid var(--border); 
+border-radius: var(--r); padding: 34px 28px; text-align: center; 
+position: relative; overflow: hidden; transition: box-shadow 0.4s; 
+} 
+.price-card::before { 
+content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; 
+background: linear-gradient(90deg, transparent, var(--gold), transparent); 
+opacity: 0; transition: opacity 0.5s; 
+} 
+.price-card.lit::before { opacity: 1; } 
+.price-card.lit { box-shadow: 0 0 50px rgba(201,168,76,0.06); } 
+.price-lbl { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; 
+color: var(--muted); margin-bottom: 14px; } 
+.price-val { 
+font-family: 'Playfair Display', serif; font-size: 2.7rem; 
+font-weight: 900; letter-spacing: -0.03em; color: var(--gold); 
+line-height: 1; min-height: 3rem; 
+display: flex; align-items: center; justify-content: center; 
+} 
+.price-range { font-size: 0.8rem; color: var(--muted); margin-top: 8px; display: none; } 
+.price-range.show { display: block; } 
+/* Confidence */ 
+.conf { margin-top: 22px; display: none; } 
+.conf.show { display: block; } 
+.conf-hd { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); 
+margin-bottom: 7px; } 
+.conf-hd span:last-child { color: var(--green); font-weight: 600; } 
+.conf-track { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; } 
+.conf-fill { 
+height: 100%; border-radius: 3px; 
+background: linear-gradient(90deg, var(--gold), var(--green)); 
+width: 0; transition: width 1.3s cubic-bezier(0.4,0,0.2,1); 
+} 
+/* Factors */ 
+.factors-card, .market-card { 
+background: var(--surface); border: 1px solid var(--border); 
+border-radius: var(--r); padding: 26px; display: none; 
+} 
+.factors-card.show, .market-card.show { display: block; animation: fadeUp 0.5s ease both; } 
+.factor-row { 
+display: flex; align-items: center; justify-content: space-between; 
+padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; 
+} 
+.factor-row:last-child { border: none; } 
+.fname { color: var(--sub); display: flex; align-items: center; gap: 8px; } 
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; } 
+.pos { color: var(--green); font-weight: 600; } 
+.neg { color: var(--red);   font-weight: 600; } 
+.neu { color: var(--gold);  font-weight: 600; } 
+/* Market stats */ 
+.mkt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 4px; } 
+.stat-box { background: var(--surface2); border-radius: 10px; padding: 14px; text-align: center; } 
+.stat-box .v { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; color: var(-
+text); } 
+.stat-box .l { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 
+0.06em; margin-top: 3px; } 
+/* Placeholder */ 
+.placeholder { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 0; } 
+.ph-icon { width: 60px; height: 60px; background: var(--surface2); border-radius: 50%; display: grid; 
+place-items: center; font-size: 26px; opacity: 0.55; } 
+.placeholder p { font-size: 0.85rem; color: var(--muted); text-align: center; line-height: 1.6; } 
+footer { 
+border-top: 1px solid var(--border); margin-top: 72px; 
+padding-top: 28px; text-align: center; 
+font-size: 0.76rem; color: var(--muted); 
+animation: fadeUp 0.9s 0.5s ease both; 
+} 
+/* Animations */ 
+@keyframes fadeUp   { from { opacity:0; transform:translateY(22px); } to { opacity:1; 
+transform:translateY(0); } } 
+@keyframes fadeDown { from { opacity:0; transform:translateY(-14px); } to { opacity:1; 
+transform:translateY(0); } } 
+@keyframes spin     { to { transform: rotate(360deg); } } 
+@keyframes popIn    { from { opacity:0; transform:scale(0.82); } to { opacity:1; transform:scale(1); } } 
+@media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } } 
+@media (max-width: 560px) { 
+.form-grid { grid-template-columns: 1fr; } 
+.fg.full { grid-column: 1; } 
+.hero h1 { font-size: 2.2rem; } 
+.form-card { padding: 26px 18px; } 
+header { flex-direction: column; gap: 14px; text-align: center; } 
+} 
+</style> 
+</head> 
+<body> 
+<div class="wrapper"> 
+<!-- HEADER --> 
+<header> 
+<div class="logo"> 
+<div class="logo-icon">🏛</div> 
+<div class="logo-name">Estate<span>IQ</span></div> 
+    </div> 
+    <span class="badge">AI Price Engine</span> 
+  </header> 
+ 
+  <!-- HERO --> 
+  <div class="hero"> 
+    <div class="hero-tag">Intelligent Valuation</div> 
+    <h1>What's Your Home<br>Really <em>Worth?</em></h1> 
+    <p>Enter your property details and our prediction model will estimate the market value 
+instantly.</p> 
+  </div> 
+ 
+  <!-- GRID --> 
+  <div class="main-grid"> 
+ 
+    <!-- FORM --> 
+    <div class="form-card"> 
+      <div class="sec-title">Property Details</div> 
+      <div class="form-grid"> 
+ 
+        <div class="fg"> 
+          <label>City</label> 
+          <select id="city"> 
+            <option value="">Select city…</option> 
+            <option value="18000">Mumbai</option> 
+            <option value="12000">Delhi</option> 
+            <option value="9500">Bangalore</option> 
+            <option value="7500">Hyderabad</option> 
+            <option value="7000">Chennai</option> 
+            <option value="7200">Pune</option> 
+            <option value="5500">Kolkata</option> 
+            <option value="5000">Ahmedabad</option> 
+            <option value="4500">Jaipur</option> 
+            <option value="4000">Coimbatore</option> 
+          </select> 
+        </div> 
+ 
+        <div class="fg"> 
+          <label>Property Type</label> 
+          <select id="ptype"> 
+            <option value="1">Apartment</option> 
+            <option value="1.35">Villa / House</option> 
+            <option value="0.6">Plot / Land</option> 
+            <option value="1.8">Penthouse</option> 
+            <option value="0.85">Studio</option> 
+          </select> 
+        </div> 
+ 
+        <div class="fg full"> 
+          <label>Total Area (sq. ft.)</label> 
+          <div class="range-wrap"> 
+            <span class="range-val" id="area_val">1,200 sq.ft</span> 
+            <input type="range" id="area" min="300" max="10000" value="1200" step="50" /> 
+          </div> 
+        </div> 
+ 
+        <div class="fg"> 
+          <label>Bedrooms</label> 
+          <div class="toggle-grp" id="bed_grp"> 
+            <button class="tbtn" data-v="1">1 BHK</button> 
+            <button class="tbtn on" data-v="2">2 BHK</button> 
+            <button class="tbtn" data-v="3">3 BHK</button> 
+            <button class="tbtn" data-v="4">4+</button> 
+          </div> 
+        </div> 
+ 
+        <div class="fg"> 
+          <label>Bathrooms</label> 
+          <div class="toggle-grp" id="bath_grp"> 
+            <button class="tbtn" data-v="1">1</button> 
+            <button class="tbtn on" data-v="2">2</button> 
+            <button class="tbtn" data-v="3">3</button> 
+            <button class="tbtn" data-v="4">4+</button> 
+          </div> 
+        </div> 
+ 
+        <div class="fg"> 
+          <label>Property Age</label> 
+          <select id="age"> 
+            <option value="1.18">New / Under Construction</option> 
+            <option value="1.1">1–5 Years</option> 
+            <option value="1">5–10 Years</option> 
+            <option value="0.9" selected>10–20 Years</option> 
+            <option value="0.78">20+ Years</option> 
+          </select> 
+        </div> 
+ 
+        <div class="fg"> 
+          <label>Floor Level</label> 
+          <select id="floor"> 
+            <option value="0.95">Ground Floor</option> 
+            <option value="1">Low (1–5)</option> 
+            <option value="1.05" selected>Mid (6–15)</option> 
+            <option value="1.1">High (16–30)</option> 
+            <option value="1.18">Top / Penthouse</option> 
+          </select> 
+        </div> 
+ 
+        <div class="fg full"> 
+          <label>Locality Tier</label> 
+          <div class="toggle-grp" id="tier_grp"> 
+            <button class="tbtn" data-v="0.65">Budget</button> 
+            <button class="tbtn on" data-v="1">Mid-range</button> 
+            <button class="tbtn" data-v="1.45">Premium</button> 
+            <button class="tbtn" data-v="2.1">Luxury</button> 
+          </div> 
+        </div> 
+ 
+        <div class="fg"> 
+          <label>Parking</label> 
+          <div class="toggle-grp" id="park_grp"> 
+            <button class="tbtn" data-v="1">None</button> 
+            <button class="tbtn on" data-v="1.03">Covered</button> 
+            <button class="tbtn" data-v="1.015">Open</button> 
+          </div> 
+        </div> 
+ 
+        <div class="fg"> 
+          <label>Furnishing</label> 
+          <select id="furnish"> 
+            <option value="1">Unfurnished</option> 
+            <option value="1.04" selected>Semi-furnished</option> 
+            <option value="1.09">Fully Furnished</option> 
+          </select> 
+        </div> 
+ 
+      </div><!-- /form-grid --> 
+ 
+      <button class="predict-btn" id="pBtn" onclick="predict()"> 
+        <span class="btn-text">  Predict Market Value</span> 
+        <span class="spin"><span class="ring"></span></span> 
+      </button> 
+    </div><!-- /form-card --> 
+ 
+    <!-- RESULTS --> 
+    <div class="result-panel"> 
+ 
+      <div class="price-card" id="priceCard"> 
+        <div class="price-lbl">Estimated Market Value</div> 
+        <div class="price-val" id="priceVal"> 
+          <div class="placeholder"> 
+            <div class="ph-icon">          </div> 
+            <p>Fill in the details and click Predict to see the estimated value.</p> 
+          </div> 
+        </div> 
+        <div class="price-range" id="priceRange"></div> 
+        <div class="conf" id="conf"> 
+          <div class="conf-hd"><span>Model Confidence</span><span id="confPct"></span></div> 
+          <div class="conf-track"><div class="conf-fill" id="confFill"></div></div> 
+        </div> 
+      </div> 
+ 
+      <div class="factors-card" id="factorsCard"> 
+        <div class="sec-title">Price Factors</div> 
+        <div id="factorList"></div> 
+      </div> 
+ 
+      <div class="market-card" id="marketCard"> 
+        <div class="sec-title">Market Snapshot</div> 
+        <div class="mkt-grid" id="mktGrid"></div> 
+      </div> 
+ 
+    </div><!-- /result-panel --> 
+  </div><!-- /main-grid --> 
+ 
+  <footer> 
+    EstateIQ uses a rule-based valuation model for illustrative purposes only. 
+    Always consult a certified real estate professional for binding valuations. 
+  </footer> 
+</div> 
+ 
+<script> 
+  // Toggle groups 
+  const sel = {}; 
+  function initToggle(id, key, def) { 
+    sel[key] = def; 
+    document.getElementById(id).querySelectorAll('.tbtn').forEach(b => { 
+      if (parseFloat(b.dataset.v) === def) b.classList.add('on'); 
+      b.addEventListener('click', () => { 
+        document.getElementById(id).querySelectorAll('.tbtn').forEach(x => x.classList.remove('on')); 
+        b.classList.add('on'); 
+        sel[key] = parseFloat(b.dataset.v); 
+      }); 
+    }); 
+  } 
+  initToggle('bed_grp',  'beds',  2); 
+  initToggle('bath_grp', 'baths', 2); 
+  initToggle('tier_grp', 'tier',  1); 
+  initToggle('park_grp', 'park',  1.03); 
+ 
+  // Area slider 
+  const slider = document.getElementById('area'); 
+  const aLbl   = document.getElementById('area_val'); 
+  slider.addEventListener('input', () => { 
+    aLbl.textContent = parseInt(slider.value).toLocaleString('en-IN') + ' sq.ft'; 
+  }); 
+ 
+  // Format price 
+  function fmt(n) { 
+    return n >= 1e7 ? '₹' + (n/1e7).toFixed(2) + ' Cr' : '₹' + (n/1e5).toFixed(1) + ' L'; 
+  } 
+ 
+  function predict() { 
+    const city = parseFloat(document.getElementById('city').value); 
+    if (!city) { alert('Please select a city.'); return; } 
+ 
+    const btn = document.getElementById('pBtn'); 
+    btn.classList.add('loading'); 
+ 
+    setTimeout(() => { 
+      btn.classList.remove('loading'); 
+ 
+      const area    = parseInt(slider.value); 
+      const ptype   = parseFloat(document.getElementById('ptype').value); 
+      const age     = parseFloat(document.getElementById('age').value); 
+      const floor   = parseFloat(document.getElementById('floor').value); 
+      const furnish = parseFloat(document.getElementById('furnish').value); 
+      const bedMul  = [0, 1, 1, 1.03, 1.07, 1.12][Math.min(sel.beds, 4)] || 1; 
+      const bathMul = [0, 1, 1, 1.03, 1.06][Math.min(sel.baths, 4)] || 1; 
+ 
+      const psf   = city * ptype * age * floor * furnish * sel.tier * sel.park * bedMul * bathMul 
+                    * (0.97 + Math.random() * 0.06); 
+      const total = Math.round(psf * area); 
+      const low   = Math.round(total * 0.91); 
+      const high  = Math.round(total * 1.09); 
+      const conf  = Math.round(72 + Math.random() * 22); 
+ 
+      // Price display 
+      document.getElementById('priceVal').innerHTML = 
+        `<span style="animation:popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) 
+both">${fmt(total)}</span>`; 
+      const pr = document.getElementById('priceRange'); 
+      pr.textContent = `Range: ${fmt(low)} – ${fmt(high)}`; 
+      pr.classList.add('show'); 
+ 
+      const card = document.getElementById('priceCard'); 
+      card.classList.add('lit'); 
+ 
+      // Confidence 
+      const confEl = document.getElementById('conf'); 
+      confEl.classList.add('show'); 
+      document.getElementById('confPct').textContent = conf + '%'; 
+      setTimeout(() => document.getElementById('confFill').style.width = conf + '%', 80); 
+ 
+      // Factors 
+      const factors = [ 
+        { name: 'Location',     color: '#c9a84c', val: sel.tier,  base: 1 }, 
+        { name: 'Property Type',color: '#4a8fff', val: ptype,     base: 1 }, 
+        { name: 'Property Age', color: '#f06060', val: age,       base: 1 }, 
+        { name: 'Floor Level',  color: '#3ecf8e', val: floor,     base: 1 }, 
+        { name: 'Furnishing',   color: '#c9a84c', val: furnish,   base: 1 }, 
+        { name: 'Parking',      color: '#b0aca4', val: sel.park,  base: 1 }, 
+      ]; 
+      document.getElementById('factorList').innerHTML = factors.map(f => { 
+        const pct = Math.round((f.val - f.base) * 100); 
+        const cls = pct > 0 ? 'pos' : pct < 0 ? 'neg' : 'neu'; 
+        const lbl = pct > 0 ? `+${pct}%` : pct < 0 ? `${pct}%` : 'Neutral'; 
+        return `<div class="factor-row"> 
+          <span class="fname"><span class="dot" 
+style="background:${f.color}"></span>${f.name}</span> 
+          <span class="${cls}">${lbl}</span> 
+        </div>`; 
+      }).join(''); 
+      document.getElementById('factorsCard').classList.add('show'); 
+ 
+      // Market stats 
+      const psfFmt = '₹' + Math.round(psf).toLocaleString('en-IN') + '/sqft'; 
+      const stats = [ 
+        { v: psfFmt,                                l: 'Rate / Sq.ft' }, 
+        { v: (4 + Math.random()*7).toFixed(1)+'%', l: 'YoY Growth' }, 
+        { v: ['High','Very High','Moderate','Stable'][Math.floor(Math.random()*4)], l: 'Demand' }, 
+        { v: (3.2 + Math.random()*3.5).toFixed(1)+'%', l: 'Rental Yield' }, 
+      ]; 
+      document.getElementById('mktGrid').innerHTML = stats.map(s => 
+        `<div class="stat-box"><div class="v">${s.v}</div><div class="l">${s.l}</div></div>` 
+      ).join(''); 
+      document.getElementById('marketCard').classList.add('show'); 
+ 
+    }, 1200); 
+} 
+</script> 
+</body> 
+</html>
